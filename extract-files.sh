@@ -116,6 +116,15 @@ for module in $(find $out/lib -name "*.ko" -o -name "modules.load*" -o -name "mo
 	cp $module ./modules/vendor/
 done
 
+# Recovery Touch THP needs these drivers in the recovery ramdisk as well as vendor_dlkm.
+for module in xiaomi_touch.ko nt36532_touch.ko; do
+    if [[ ! -f "./modules/vendor/${module}" ]]; then
+        echo "Missing required recovery touchscreen module: ${module}" >&2
+        exit 1
+    fi
+    cp "./modules/vendor/${module}" "./modules/ramdisk/${module}"
+done
+
 # SYSTEM_DLKM
 echo "Extracting the dlkm kernel modules"
 out=$extract_out/system_dlkm
